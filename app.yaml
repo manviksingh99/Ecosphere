@@ -1,0 +1,14 @@
+runtime: python39
+
+handlers:
+  # Route static files directly
+  - url: /(.*\.(js|css|png|jpg|jpeg|gif|ico|svg|json))$
+    static_files: \1
+    upload: (.*\.(js|css|png|jpg|jpeg|gif|ico|svg|json))$
+    secure: always
+
+  # Catch all other paths and serve index.html (supports client side routing)
+  - url: /.*
+    static_files: index.html
+    upload: index.html
+    secure: always

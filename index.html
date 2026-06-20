@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EcoSphere - Interactive Carbon Footprint Tracker and Emission Reduction Platform. Track transport, energy, diet, and consumption footprint.">
+    <title>EcoSphere | Track & Reduce Your Carbon Footprint</title>
+    <!-- Google Fonts: Syne for headers, Inter for copy -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- ChartJS for visual metrics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Core CSS stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Application Logic -->
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <h1>EcoSphere</h1>
+            </div>
+            
+            <nav class="header-nav" id="main-nav" aria-label="Main Navigation">
+                <button class="nav-link active" data-tab="dashboard">Dashboard</button>
+                <button class="nav-link" data-tab="calculator">Calculator</button>
+                <button class="nav-link" data-tab="actions">Action Planner</button>
+                <button class="nav-link" data-tab="quiz">Climate Quiz</button>
+                <button class="nav-link" data-tab="gcp-guide">GCP Deploy</button>
+            </nav>
+
+            <div class="header-user-status">
+                <span class="badge-icon" id="user-badge-icon">🌱</span>
+                <div class="status-info">
+                    <div class="status-label">Eco-Rank</div>
+                    <div class="status-value" id="user-badge-name">Seedling</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-content">
+
+            <!-- 1. DASHBOARD VIEW -->
+            <section id="dashboard" class="tab-panel active">
+                <div class="dashboard-header">
+                    <h2>Your Environmental Dashboard</h2>
+                    <p class="subtitle">Understand your emissions, set targets, and track savings over time.</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon carbon-color">💨</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Current Footprint</span>
+                            <span class="stat-value"><span id="total-footprint-val">4.5</span> <span class="unit">t CO₂e/yr</span></span>
+                            <span class="stat-trend" id="footprint-vs-avg">25% below average</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon savings-color">🍃</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Total Annual Savings</span>
+                            <span class="stat-value"><span id="total-savings-val">0.0</span> <span class="unit">t CO₂e/yr</span></span>
+                            <span class="stat-trend savings-color" id="savings-percent">0% reduction achieved</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon target-color">🎯</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Your Target Footprint</span>
+                            <span class="stat-value"><span id="target-footprint-val">3.6</span> <span class="unit">t CO₂e/yr</span></span>
+                            <div class="target-slider-container">
+                                <input type="range" id="target-pct-slider" min="10" max="90" value="20" class="mini-slider">
+                                <span class="target-pct-label" id="target-pct-label">20% target reduction</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon offset-color">🌳</div>
+                        <div class="stat-content">
+                            <span class="stat-label">Offset Equivalence</span>
+                            <span class="stat-value"><span id="offset-trees-val">75</span> <span class="unit">Trees/yr</span></span>
+                            <span class="stat-trend" id="offset-desc">Required to balance footprint</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Insights Area -->
+                <div class="dashboard-visuals">
+                    <div class="visual-panel main-chart">
+                        <h3>Emissions Breakdown by Category</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="visual-panel history-chart">
+                        <div class="panel-header-action">
+                            <h3>Emissions Timeline History</h3>
+                            <button class="btn btn-secondary btn-sm" id="btn-log-current">Log Current State</button>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="historyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights and Action Items Banner -->
+                <div class="insights-container">
+                    <h3>Personalized Climate Insights</h3>
+                    <div class="insights-list" id="insights-list-feed">
+                        <!-- Dynamic Insights will be generated here -->
+                        <div class="insight-item-placeholder">Complete the Calculator to unlock custom footprint recommendations.</div>
+                    </div>
+                </div>
+
+                <!-- History Table Panel -->
+                <div class="history-table-container">
+                    <div class="table-header">
+                        <h3>Saved Timeline Logs</h3>
+                        <button class="btn btn-danger btn-sm" id="btn-clear-history">Clear All Logs</button>
+                    </div>
+                    <div class="responsive-table">
+                        <table id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Date Logged</th>
+                                    <th>Total (t CO₂e)</th>
+                                    <th>Transport</th>
+                                    <th>Home Energy</th>
+                                    <th>Diet Profile</th>
+                                    <th>Consumption</th>
+                                    <th>Active Savings</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body">
+                                <tr>
+                                    <td colspan="7" class="text-center">No logs saved yet. Modify values in the calculator and log your current state!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 2. CALCULATOR VIEW -->
+            <section id="calculator" class="tab-panel">
+                <div class="section-title-wrapper">
+                    <h2>Carbon Calculator</h2>
+                    <p class="subtitle">Input your habits across key sectors to estimate your annual carbon output in real time.</p>
+                </div>
+
+                <div class="calculator-grid">
+                    
+                    <!-- Calculator Sidebar Tracker -->
+                    <div class="calc-sidebar">
+                        <div class="sidebar-sticky">
+                            <div class="sidebar-meter">
+                                <div class="meter-title">Estimated Footprint</div>
+                                <div class="meter-big-num" id="calc-live-total">4.50</div>
+                                <div class="meter-unit">tonnes CO₂e / year</div>
+                                
+                                <div class="meter-bar-outer">
+                                    <div class="meter-bar-inner" id="calc-live-bar" style="width: 50%;"></div>
+                                </div>
+                                <div class="meter-footer-labels">
+                                    <span>Eco-Friendly (0.5t)</span>
+                                    <span>Global Avg (4.8t)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="calc-category-breakdown">
+                                <h4>Sector Share</h4>
+                                <div class="breakdown-row">
+                                    <span>🚗 Transportation</span>
+                                    <span id="breakdown-transport">1.80 t</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <span>⚡ Home Energy</span>
+                                    <span id="breakdown-energy">1.50 t</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <span>🍔 Diet & Food</span>
+                                    <span id="breakdown-diet">0.80 t</span>
+                                </div>
+                                <div class="breakdown-row">
+                                    <span>🛍️ Waste & Consumption</span>
+                                    <span id="breakdown-waste">0.40 t</span>
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary btn-block" id="btn-save-calc-to-dash">Save Changes to Dashboard</button>
+                        </div>
+                    </div>
+
+                    <!-- Calculator Inputs Form -->
+                    <div class="calc-form">
+                        
+                        <!-- 2.1 TRANSPORTATION -->
+                        <div class="calc-section-card">
+                            <div class="calc-card-header">
+                                <span class="calc-header-icon">🚗</span>
+                                <div>
+                                    <h3>Transportation Emissions</h3>
+                                    <p>Commuting habits, car specifications, and air travel.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="calc-inputs-list">
+                                <div class="input-group">
+                                    <label for="car-distance">Annual Car Travel Distance (km)</label>
+                                    <div class="range-with-val">
+                                        <input type="range" id="car-distance" min="0" max="40000" step="500" value="10000">
+                                        <span class="range-val" id="val-car-distance">10,000 km</span>
+                                    </div>
+                                </div>
+
+                                <div class="input-group" id="group-fuel-type">
+                                    <label for="car-fuel">Car Engine/Fuel Type</label>
+                                    <select id="car-fuel" class="form-select">
+                                        <option value="petrol">Gasoline/Petrol Car</option>
+                                        <option value="diesel">Diesel Car</option>
+                                        <option value="hybrid">Hybrid Car</option>
+                                        <option value="electric" selected>Electric Car (Grid Charged)</option>
+                                        <option value="none">No Private Car (Transit Only)</option>
+                                    </select>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="transit-hours">Weekly Public Transit Usage (Hours)</label>
+                                    <div class="range-with-val">
+                                        <input type="range" id="transit-hours" min="0" max="40" step="1" value="5">
+                                        <span class="range-val" id="val-transit-hours">5 hrs/week</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid-2-col">
+                                    <div class="input-group">
+                                        <label for="flights-short">Short-haul Flights (under 3 hrs / yr)</label>
+                                        <input type="number" id="flights-short" min="0" max="50" value="2" class="form-control">
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="flights-long">Long-haul Flights (over 3 hrs / yr)</label>
+                                        <input type="number" id="flights-long" min="0" max="50" value="0" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2.2 HOME ENERGY -->
+                        <div class="calc-section-card">
+                            <div class="calc-card-header">
+                                <span class="calc-header-icon">⚡</span>
+                                <div>
+                                    <h3>Home Energy Usage</h3>
+                                    <p>Home electricity grid footprint and heating fuels.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="calc-inputs-list">
+                                <div class="input-group">
+                                    <label for="elec-kwh">Monthly Electricity Consumption (kWh)</label>
+                                    <div class="range-with-val">
+                                        <input type="range" id="elec-kwh" min="0" max="1500" step="20" value="300">
+                                        <span class="range-val" id="val-elec-kwh">300 kWh</span>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="renewable-pct">Renewable Energy Share in Electricity Grid (%)</label>
+                                    <div class="range-with-val">
+                                        <input type="range" id="renewable-pct" min="0" max="100" step="5" value="20">
+                                        <span class="range-val" id="val-renewable-pct">20% renewable</span>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="heating-fuel">Primary Heating Fuel Source</label>
+                                    <select id="heating-fuel" class="form-select">
+                                        <option value="gas" selected>Natural Gas</option>
+                                        <option value="electricity">Heat Pump / Electric Heater</option>
+                                        <option value="oil">Heating Oil/Coal</option>
+                                        <option value="wood">Wood/Biomass</option>
+                                        <option value="none">No Heating Required</option>
+                                    </select>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="gas-usage">Monthly Natural Gas usage (m³ / month) <small class="text-muted">(If applicable)</small></label>
+                                    <div class="range-with-val">
+                                        <input type="range" id="gas-usage" min="0" max="300" step="5" value="40">
+                                        <span class="range-val" id="val-gas-usage">40 m³</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2.3 DIET & FOOD -->
+                        <div class="calc-section-card">
+                            <div class="calc-card-header">
+                                <span class="calc-header-icon">🍔</span>
+                                <div>
+                                    <h3>Dietary Profile</h3>
+                                    <p>Food sourcing, meat consumption, and composting habits.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="calc-inputs-list">
+                                <div class="input-group">
+                                    <label for="diet-type">General Dietary Sourcing Pattern</label>
+                                    <select id="diet-type" class="form-select">
+                                        <option value="heavy-meat">Heavy Meat Consumer (Beef/Pork daily)</option>
+                                        <option value="average-meat" selected>Average Diet (Poultry/Fish, moderate red meat)</option>
+                                        <option value="low-meat">Low Meat / Flexitarian (Meat a few times a week)</option>
+                                        <option value="vegetarian">Vegetarian (No meat, consumes dairy/eggs)</option>
+                                        <option value="vegan">Vegan / Plant-based (No animal products)</option>
+                                    </select>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="local-food">Local/Organic Food Purchases</label>
+                                    <select id="local-food" class="form-select">
+                                        <option value="none">Rarely buy local/organic</option>
+                                        <option value="some" selected>Sometimes (25-50% local sourcing)</option>
+                                        <option value="mostly">Mostly (Over 75% local and seasonal)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2.4 CONSUMPTION & WASTE -->
+                        <div class="calc-section-card">
+                            <div class="calc-card-header">
+                                <span class="calc-header-icon">🛍️</span>
+                                <div>
+                                    <h3>Waste & General Consumption</h3>
+                                    <p>Recycling details, packaging, and composting.</p>
+                                </div>
+                            </div>
+                            
+                            <div class="calc-inputs-list">
+                                <div class="input-group">
+                                    <label>What items do you actively recycle? <span class="select-hint">(Check all that apply)</span></label>
+                                    <div class="checkbox-grid">
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="recycle-paper" checked>
+                                            <span class="checkmark"></span> Paper & Cardboard
+                                        </label>
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="recycle-plastic" checked>
+                                            <span class="checkmark"></span> Plastics
+                                        </label>
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="recycle-metal" checked>
+                                            <span class="checkmark"></span> Metals & Glass
+                                        </label>
+                                        <label class="checkbox-container">
+                                            <input type="checkbox" id="recycle-compost">
+                                            <span class="checkmark"></span> Organic Waste Composting
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="input-group">
+                                    <label for="shopping-frequency">Annual Purchasing Rate (Clothes, Gadgets, furniture)</label>
+                                    <select id="shopping-frequency" class="form-select">
+                                        <option value="high">High Consumer (Frequently buy new goods)</option>
+                                        <option value="moderate" selected>Moderate Consumer (Buy when needed)</option>
+                                        <option value="minimalist">Minimalist / Second-hand (Focus on repair/used)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 3. ACTION PLANNER VIEW -->
+            <section id="actions" class="tab-panel">
+                <div class="section-title-wrapper">
+                    <h2>Action Planner & Mitigation Hub</h2>
+                    <p class="subtitle">Select green practices to adopt. Dynamic adjustments will subtract these savings directly from your active footprint.</p>
+                </div>
+
+                <div class="actions-wrapper">
+                    
+                    <!-- Action Planner Left panel: Real-time calculation effect -->
+                    <div class="planner-summary-panel">
+                        <div class="active-savings-box">
+                            <div class="box-title">Annual CO₂ Reduction Target</div>
+                            <div class="box-value" id="planner-savings-num">0.0</div>
+                            <div class="box-unit">kg CO₂e / year saved</div>
+                            
+                            <div class="box-visual-indicator" id="planner-savings-progress" style="width: 0%;"></div>
+                            <div class="box-badge-unlocked" id="badge-savings-status">Unlock Bronze Badge by saving 500kg!</div>
+                        </div>
+
+                        <!-- Active Achievements -->
+                        <div class="achievements-badges-container">
+                            <h4>Eco-Achievement Badges</h4>
+                            <div class="badge-grid-list">
+                                <div class="badge-card locked" id="badge-energy">
+                                    <div class="badge-icon-bubble">💡</div>
+                                    <div class="badge-details">
+                                        <div class="badge-title">Watt Watcher</div>
+                                        <div class="badge-desc">Adopt 2 Energy Actions</div>
+                                    </div>
+                                </div>
+                                <div class="badge-card locked" id="badge-transit">
+                                    <div class="badge-icon-bubble">🚲</div>
+                                    <div class="badge-details">
+                                        <div class="badge-title">Transit Hero</div>
+                                        <div class="badge-desc">Adopt 2 Transit Actions</div>
+                                    </div>
+                                </div>
+                                <div class="badge-card locked" id="badge-food">
+                                    <div class="badge-icon-bubble">🥗</div>
+                                    <div class="badge-details">
+                                        <div class="badge-title">Green Gourmet</div>
+                                        <div class="badge-desc">Adopt 2 Food Actions</div>
+                                    </div>
+                                </div>
+                                <div class="badge-card locked" id="badge-waste">
+                                    <div class="badge-icon-bubble">♻️</div>
+                                    <div class="badge-details">
+                                        <div class="badge-title">Zero Hero</div>
+                                        <div class="badge-desc">Adopt 2 Waste Actions</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Checklists by Category -->
+                    <div class="actions-lists-panel">
+                        
+                        <!-- Filter Menu -->
+                        <div class="action-filters">
+                            <button class="filter-btn active" data-filter="all">All Actions</button>
+                            <button class="filter-btn" data-filter="energy">⚡ Energy</button>
+                            <button class="filter-btn" data-filter="transport">🚗 Transport</button>
+                            <button class="filter-btn" data-filter="diet">🍔 Diet & Sourcing</button>
+                            <button class="filter-btn" data-filter="waste">🛍️ Waste</button>
+                        </div>
+
+                        <div class="action-cards-container" id="action-cards-grid">
+                            <!-- Dynamically loaded actions -->
+                        </div>
+
+                        <!-- Custom Action Creator -->
+                        <div class="custom-action-creator">
+                            <h3>Create Custom Eco Action</h3>
+                            <p class="subtitle">Planning an action not listed above? Define its parameters here to add it to your tracking planner.</p>
+                            <form id="custom-action-form">
+                                <div class="grid-3-col">
+                                    <div class="input-group">
+                                        <label for="custom-title">Action Name</label>
+                                        <input type="text" id="custom-title" class="form-control" placeholder="e.g. Turn down water heater" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="custom-savings">Est. Savings (kg CO₂e/yr)</label>
+                                        <input type="number" id="custom-savings" class="form-control" min="1" max="10000" placeholder="e.g. 150" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label for="custom-category">Category</label>
+                                        <select id="custom-category" class="form-select">
+                                            <option value="energy">⚡ Energy</option>
+                                            <option value="transport">🚗 Transport</option>
+                                            <option value="diet">🍔 Diet & Sourcing</option>
+                                            <option value="waste">🛍️ Waste</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-secondary mt-1">Add Custom Action</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 4. CLIMATE QUIZ VIEW -->
+            <section id="quiz" class="tab-panel">
+                <div class="section-title-wrapper">
+                    <h2>Climate Science Quiz</h2>
+                    <p class="subtitle">Understand the core concepts of carbon offsets, emission scopes, and international targets.</p>
+                </div>
+
+                <div class="quiz-container">
+                    <div class="quiz-progress-bar">
+                        <div class="progress-bar-fill" id="quiz-progress" style="width: 0%;"></div>
+                    </div>
+                    
+                    <!-- Quiz Intro Screen -->
+                    <div class="quiz-screen" id="quiz-intro-screen">
+                        <div class="quiz-intro-content text-center">
+                            <span class="quiz-hero-icon">🎓</span>
+                            <h3>Test Your Environmental Knowledge</h3>
+                            <p>Challenge yourself with our interactive 5-question climate science quiz. Unlock the special **Green Scholar** rank badge by scoring 100%!</p>
+                            <button class="btn btn-primary btn-lg" id="btn-start-quiz">Start Quiz</button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Question Screen -->
+                    <div class="quiz-screen d-none" id="quiz-question-screen">
+                        <div class="quiz-meta">
+                            <span class="question-index" id="quiz-question-num">Question 1 of 5</span>
+                            <span class="score-tracker" id="quiz-live-score">Score: 0/0</span>
+                        </div>
+                        <h3 class="question-text" id="quiz-question-text">Loading question text...</h3>
+                        
+                        <div class="quiz-options-list" id="quiz-options-container">
+                            <!-- Answer buttons will build here -->
+                        </div>
+
+                        <!-- Answer Feedback Panel -->
+                        <div class="answer-feedback-panel d-none" id="quiz-feedback-panel">
+                            <div class="feedback-indicator" id="quiz-feedback-title">Correct!</div>
+                            <p class="feedback-explanation" id="quiz-feedback-desc">Explanation content here...</p>
+                            <button class="btn btn-primary" id="btn-next-question">Next Question</button>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Score Screen -->
+                    <div class="quiz-screen d-none" id="quiz-score-screen">
+                        <div class="quiz-score-content text-center">
+                            <span class="score-emoji" id="quiz-result-emoji">🎉</span>
+                            <h3>Quiz Completed!</h3>
+                            <div class="final-score-display">
+                                <span class="score-num" id="quiz-final-score">5</span>
+                                <span class="score-total">/ 5</span>
+                            </div>
+                            <p class="result-message" id="quiz-result-message">Perfect score! You've unlocked the Green Scholar eco-rank badge.</p>
+                            <button class="btn btn-primary" id="btn-restart-quiz">Retry Quiz</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- 5. GCP DEPLOYMENT PANEL -->
+            <section id="gcp-guide" class="tab-panel">
+                <div class="section-title-wrapper">
+                    <h2>GCP Deployment Settings & Panel</h2>
+                    <p class="subtitle">Quick reference dashboard to inspect configurations and deploy this application live to Google Cloud.</p>
+                </div>
+
+                <div class="gcp-container">
+                    <!-- Left Sidebar - Deployment Config Inspector -->
+                    <div class="gcp-sidebar">
+                        <div class="config-picker-list">
+                            <button class="config-picker-btn active" data-file="dockerfile">Dockerfile</button>
+                            <button class="config-picker-btn" data-file="nginx">nginx.conf</button>
+                            <button class="config-picker-btn" data-file="app-yaml">app.yaml</button>
+                            <button class="config-picker-btn" data-file="cloudbuild">cloudbuild.yaml</button>
+                        </div>
+                        
+                        <div class="gcp-deploy-metrics">
+                            <h4>GCP Resource Usage Estimator</h4>
+                            <div class="metric-row">
+                                <span>Platform</span>
+                                <strong>Cloud Run / GAE</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Free Tier Cover</span>
+                                <span class="savings-color">100% Covered</span>
+                            </div>
+                            <div class="metric-row">
+                                <span>Scale down</span>
+                                <strong>Auto-to-zero active</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Cost estimate</span>
+                                <strong class="savings-color">$0.00 / month</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Code Viewer -->
+                    <div class="gcp-viewer-panel">
+                        <div class="viewer-header">
+                            <span class="file-name-label" id="gcp-file-title">Dockerfile</span>
+                            <span class="file-status-indicator">Configuration Active</span>
+                        </div>
+                        <pre class="code-viewer-block"><code id="gcp-code-block">Loading config code...</code></pre>
+                    </div>
+                </div>
+
+                <div class="gcp-quick-steps">
+                    <h3>Command Cheat-Sheet for Google Cloud Shell</h3>
+                    <div class="command-timeline">
+                        <div class="step-card">
+                            <div class="step-num">1</div>
+                            <div class="step-info">
+                                <h4>Configure Project Context</h4>
+                                <p>Set your active GCP project ID before initiating triggers.</p>
+                                <code>gcloud config set project YOUR_PROJECT_ID</code>
+                            </div>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-num">2</div>
+                            <div class="step-info">
+                                <h4>Run Cloud Build Deploy</h4>
+                                <p>Compile the Nginx Docker container and deploy serverlessly to Cloud Run.</p>
+                                <code>gcloud builds submit --config cloudbuild.yaml</code>
+                            </div>
+                        </div>
+                        <div class="step-card">
+                            <div class="step-num">3</div>
+                            <div class="step-info">
+                                <h4>App Engine Fallback</h4>
+                                <p>Deploy as a standard static app using standard App Engine runtimes.</p>
+                                <code>gcloud app deploy app.yaml</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 EcoSphere Carbon Platform. Build for individuals, deployable in Google Cloud. Protect our climate.</p>
+            <div class="footer-links">
+                <span class="footer-badge">🛡️ Green Security</span>
+                <span class="footer-badge">💻 Serverless GCP Ready</span>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
